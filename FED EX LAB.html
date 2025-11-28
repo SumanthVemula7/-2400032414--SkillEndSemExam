@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KLunversity Portal</title>
+<style>
+body{font-family:sans-serif;background:#f4f4f4;margin:0;padding:0}
+.container{max-width:600px;margin:2rem auto;padding:2rem;background:#fff;border-radius:8px;box-shadow:0 0 10px rgba(0,0,0,.1)}
+.hidden{display:none}
+input,button{width:100%;padding:.5rem;margin:.5rem 0}
+button{background:#0073e6;color:#fff;border:none;cursor:pointer}
+button:hover{background:#005bb5}
+table{width:100%;border-collapse:collapse;margin-top:1rem}
+th,td{border:1px solid #ddd;padding:.5rem;text-align:left}
+.nav{display:flex;justify-content:space-between;margin-bottom:1rem}
+.nav a{cursor:pointer;color:#0073e6;text-decoration:none}
+.nav a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<div id="login" class="container">
+<h2>Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" placeholder="Password" type="password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+
+<div id="dashboard" class="container hidden">
+<div class="nav"><span id="welcome"></span><span><a onclick="show('upload')">Upload</a> | <a onclick="logout()">Logout</a></span></div>
+<h3>Your Projects</h3>
+<table><thead><tr><th>Name</th><th>Version</th><th>Action</th></tr></thead><tbody id="list"></tbody></table>
+</div>
+
+<div id="upload" class="container hidden">
+<div class="nav"><span>Upload Project</span><span><a onclick="show('dashboard')">Back</a> | <a onclick="logout()">Logout</a></span></div>
+<input id="pname" placeholder="Project Name">
+<input id="pfile" type="file">
+<button onclick="upload()">Upload</button>
+<p id="upmsg"></p>
+</div>
+
+<script>
+let student="",projects=[];
+function show(p){document.getElementById('login').classList.add('hidden');document.getElementById('dashboard').classList.add('hidden');document.getElementById('upload').classList.add('hidden');document.getElementById(p).classList.remove('hidden')}
+function login(){
+  student=document.getElementById('user').value;
+  if(student){document.getElementById('welcome').innerText=`Welcome, ${student}`;show('dashboard');render()}else document.getElementById('msg').innerText="Enter username";}
+function logout(){projects=[];student="";show('login');document.getElementById('msg').innerText="";}
+function upload(){
+  let n=document.getElementById('pname').value,f=document.getElementById('pfile').files[0];
+  if(n&&f){
+    let pr=projects.find(p=>p.name===n);
+    pr?pr.version++:projects.push({name:n,version:1});
+    document.getElementById('upmsg').innerText=`Uploaded ${n}`;
+    render();
+  } else document.getElementById('upmsg').innerText="Enter name & file";
+}
+function render(){
+  let t="";projects.forEach((p,i)=>t+=`<tr><td>${p.name}</td><td>v${p.version}</td><td><button onclick="alert('Downloading ${p.name} v${p.version}')">Download</button></td></tr>`);
+  document.getElementById('list').innerHTML=t;
+}
+</script>
+
+</body>
+</html>
